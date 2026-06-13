@@ -167,16 +167,16 @@
       <div class="bloc bloc-2">
         <div class="bloc-head"><div class="bloc-num">2</div><h2>Notre mémoire</h2><span>ce qui s'est déjà écrit</span></div>
         <div class="q">
-          <label class="q-label"><span class="q-num">3.</span>Cite un moment qui a marqué l'histoire de Mundiapolis selon toi.<span class="opt-flag">facultatif</span></label>
+          <label class="q-label"><span class="q-num">3.</span>Cite un moment qui a marqué l'histoire de Mundiapolis selon toi.</label>
           <p class="q-help">Une date, une crise, une fierté, un tournant. En une phrase.</p>
           <textarea name="q3" placeholder="Ex. l'ouverture du nouveau campus, le passage en distanciel…"></textarea>
         </div>
         <div class="q">
-          <label class="q-label"><span class="q-num">4.</span>Un moment où les écoles ou les campus se sont vraiment sentis « une seule maison » ?<span class="opt-flag">facultatif</span></label>
+          <label class="q-label"><span class="q-num">4.</span>Un moment où les écoles ou les campus se sont vraiment sentis « une seule maison » ?</label>
           <textarea name="q4" placeholder="Un événement, un projet, une situation…"></textarea>
         </div>
         <div class="q">
-          <label class="q-label"><span class="q-num">5.</span>Un rituel, une habitude ou une fierté propre à ton école que tu ne voudrais pas voir disparaître ?<span class="opt-flag">facultatif</span></label>
+          <label class="q-label"><span class="q-num">5.</span>Un rituel, une habitude ou une fierté propre à ton école que tu ne voudrais pas voir disparaître ?</label>
           <textarea name="q5" placeholder="Ce qui fait l'identité de ton équipe…"></textarea>
         </div>
       </div>
@@ -248,12 +248,12 @@
           <p class="warn" id="q10warn"></p>
         </div>
         <div class="q">
-          <label class="q-label"><span class="q-num">10 bis.</span>Une idée concrète de pont que tu aimerais voir exister ?<span class="opt-flag">facultatif</span></label>
+          <label class="q-label"><span class="q-num">10 bis.</span>Une idée concrète de pont que tu aimerais voir exister ?</label>
           <p class="q-help">Une phrase. C'est souvent là que naissent les meilleures idées.</p>
           <textarea name="q10b" placeholder="Ton idée…"></textarea>
         </div>
         <div class="q">
-          <label class="q-label"><span class="q-num">11.</span>Un mot pour l'université d'aujourd'hui, un mot pour celle que tu espères.<span class="opt-flag">facultatif</span></label>
+          <label class="q-label"><span class="q-num">11.</span>Un mot pour l'université d'aujourd'hui, un mot pour celle que tu espères.</label>
           <div class="twoword">
             <div><label>Aujourd'hui</label><input type="text" name="q11_a" placeholder="un mot"></div>
             <div><label>Demain</label><input type="text" name="q11_b" placeholder="un mot"></div>
@@ -369,15 +369,21 @@
     refresh();
   });});
 
-  function answeredCount(){ return REQUIRED.filter(function(k){ return answers[k] && String(answers[k]).trim()!==''; }).length; }
+  var TOTAL_Q = 12;
+  function isAns(k){ return answers[k] && String(answers[k]).trim()!==''; }
+  function progressDone(){
+    var checks=[isAns('q1'),isAns('q2'),isAns('q3'),isAns('q4'),isAns('q5'),
+      isAns('q6'),isAns('q7'),isAns('q8'),isAns('q9'),
+      (isAns('q10_1')&&isAns('q10_2')),isAns('q10b'),(isAns('q11_a')&&isAns('q11_b'))];
+    return checks.filter(Boolean).length;
+  }
   function refresh(){
-    var a=answeredCount(), pct=Math.round(a/REQUIRED.length*100);
+    var done=progressDone(), pct=Math.round(done/TOTAL_Q*100);
     document.getElementById('progressBar').style.width=pct+'%';
-    var rem=REQUIRED.length-a;
-    document.getElementById('progressNote').textContent = rem>0 ? (rem+' question'+(rem>1?'s':'')+' obligatoire'+(rem>1?'s':'')+' restante'+(rem>1?'s':'')) : 'Questions obligatoires complétées';
-    var ok = rem===0 && !dup();
-    var btn=document.getElementById('submitBtn'); btn.disabled=!ok;
-    document.getElementById('submitNote').textContent = ok ? 'Tout est bon, tu peux envoyer.' : 'Complète les questions obligatoires pour envoyer.';
+    document.getElementById('progressNote').textContent = done>=TOTAL_Q ? 'Toutes les questions sont complétées' : ('Avancement : '+done+' / '+TOTAL_Q+' questions');
+    var ready = REQUIRED.every(function(k){ return isAns(k); }) && !dup();
+    var btn=document.getElementById('submitBtn'); btn.disabled=!ready;
+    document.getElementById('submitNote').textContent = ready ? 'Tu peux envoyer tes réponses.' : 'Encore quelques réponses avant de pouvoir envoyer.';
   }
 
   function submitForm(){
